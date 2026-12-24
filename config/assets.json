@@ -1,0 +1,6 @@
+{
+  "benchmarks": ["SPY", "QQQ"],
+  "technology": ["AAPL", "MSFT", "GOOGL", "META"],
+  "semiconductors": ["NVDA", "AMD"],
+  "consumer": ["AMZN", "TSLA"]
+}
