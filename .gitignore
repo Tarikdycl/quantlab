@@ -21,3 +21,12 @@ reports/*
 .vscode/
 
 *.log
+
+# QuantLab generated files
+QuantLab_Kit/
+outputs/
+models/
+logs/
+data/features/
+.ipynb_checkpoints/
+*.zip
