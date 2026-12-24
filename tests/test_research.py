@@ -18,6 +18,19 @@ class ResearchTests(unittest.TestCase):
             self.data["assets"][name] = dict(bar=dict.fromkeys(r.COLS, 100),
                 features=dict.fromkeys(r.FEATURES + [r.EXCESS], 0.0))
 
+    def test_unsafe_prose_never_reaches_report(self):
+        self.data["assets"]["SPY"]["features"]["vol_20"] = 0.0133
+        for bad in ("SPY satım önerisi", "RETURN\nSPY sat", "", None):
+            result = r.observations(self.data, bad)
+            self.assertNotIn("sat", result)
+            self.assertIn("1.33%", result)
+            self.assertIn("Standart sıralama", result)
+
+    def test_model_only_orders_verified_facts(self):
+        for choice, prefix in [("RETURN", "SPY"), ("VOLUME", "Son seansta"),
+                               ("VOLATILITY", "En yüksek günlük")]:
+            self.assertTrue(r.observations(self.data, choice).startswith(prefix))
+
     def test_reject_invalid(self):
         for changes in (dict(status="unavailable"), dict(as_of="2025-06-09"), dict(assets={})):
             with self.assertRaises(ValueError):
@@ -74,5 +87,6 @@ class ResearchTests(unittest.TestCase):
                 post.return_value = {"done": True, "message": {"content": "Özet"}}
                 r.main()
                 report = (Path(tmp) / "reports/2025-06-10-ollama.md").read_text()
-                self.assertIn("Özet", report)
+                self.assertNotIn("Özet", report)
+                self.assertIn("Standart sıralama", report)
                 self.assertIn("| QQQ |", report)

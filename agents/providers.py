@@ -4,10 +4,9 @@ import os
 from http.client import HTTPConnection, HTTPSConnection
 
 INSTRUCTIONS = (
-    "Türkçe, en fazla 120 kelimelik bir piyasa araştırma özeti yaz. "
-    "Yalnız verilen tabloyu kullan. SPY kıyasını, günlük oynaklığı ve göreli "
-    "hacmi yorumla. Sembol isimlerini koru. Sebep, haber veya tahmin uydurma. "
-    "Alım satım önerme. Bir araştırma sorusuyla bitir."
+    "Pick one research focus from the table. Reply with exactly one word: "
+    "RETURN (relative performance), VOLATILITY (daily variability), "
+    "or VOLUME (activity versus average). Do not add explanations."
 )
 
 

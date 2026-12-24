@@ -44,6 +44,39 @@ def make_table(packet, now, names):
     return "\n".join(lines)
 
 
+def observations(packet, response):
+    """Use model output only to prioritize a verified observation."""
+    rows = {s: a["features"] for s, a in packet["assets"].items()}
+    top = max(rows, key=lambda s: rows[s]["ret_20"])
+    low = min(rows, key=lambda s: rows[s]["ret_20"])
+    volatile = max(rows, key=lambda s: rows[s]["vol_20"])
+    quiet = sum(f["volume_ratio"] < 1 for f in rows.values())
+    spy = rows["SPY"]
+    facts = {
+        "RETURN": (f"SPY son 20 seansta {spy['ret_20']:+.2%} getiri sağladı. "
+                   f"En yüksek getiri {top} ({rows[top]['ret_20']:+.2%}), "
+                   f"en düşük getiri {low} ({rows[low]['ret_20']:+.2%})."),
+        "VOLATILITY": (f"En yüksek günlük oynaklık {volatile} için "
+                       f"{rows[volatile]['vol_20']:.2%} olarak ölçüldü. "
+                       f"SPY için bu oran {spy['vol_20']:.2%}."),
+        "VOLUME": (f"Son seansta {len(rows)} sembolün {quiet} tanesinde hacim "
+                   "20 günlük ortalamanın altında kaldı."),
+    }
+    questions = {
+        "RETURN": "Getiri sıralaması son 5 seansta nasıl değişiyor?",
+        "VOLATILITY": "Oynaklık sıralaması 60 seanslık dönemde nasıl değişiyor?",
+        "VOLUME": "Kaç sembolde hacim üç seanstır ortalamanın altında?",
+    }
+    choice = response.strip().upper() if isinstance(response, str) else ""
+    if choice in facts:
+        note = "Konu önceliğini model seçti."
+    else:
+        choice = "RETURN"
+        note = "Geçersiz model yanıtı atlandı. Standart sıralama kullanıldı."
+    first = facts.pop(choice)
+    return "\n\n".join([first, *facts.values(), questions[choice], note])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--provider", choices=PROVIDERS, default="ollama")
@@ -56,14 +89,12 @@ def main():
     if args.dry_run:
         print(table)
         return
-    summary = PROVIDERS[args.provider](model, table)
-    if not isinstance(summary, str) or not summary.strip():
-        raise ValueError("Empty model output")
+    summary = observations(packet, PROVIDERS[args.provider](model, table))
     day = packet["as_of"]
     if day != cutoff(datetime.now(ET)).date().isoformat():
         raise ValueError("Session changed. Refresh the snapshot.")
     path = BASE / "reports" / f"{day}-{args.provider}.md"
-    report = (f"# QuantLab · {day}\n\n{table}\n\n## Model yorumu\n\n"
+    report = (f"# QuantLab · {day}\n\n{table}\n\n## Hesaplanan bulgular\n\n"
               f"{summary.strip()}\n\n{args.provider} · {model} · Araştırma amaçlıdır.\n")
     atomic(path, report)
     print(report, path)

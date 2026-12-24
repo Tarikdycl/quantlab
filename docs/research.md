@@ -32,5 +32,7 @@ Override either model with --model NAME. The OpenAI default is gpt-5-mini.
 There is no automatic provider switch. A successful run replaces the
 same day's reports/YYYY-MM-DD-PROVIDER.md. On failure the command exits
 nonzero and any previous report remains unchanged. Check exit status before
-using a report. The model commentary is unverified and separate from the
-calculated table. No trading, scheduling or model training is enabled.
+using a report. The model can only prioritize RETURN, VOLATILITY or VOLUME.
+Python renders the facts and one predefined research question. Unexpected
+text is discarded and labeled as a fallback. Provider connection errors
+still stop the run. No trading, scheduling or model training is enabled.
