@@ -27,7 +27,7 @@ def download(symbol):
     import yfinance as yf
 
     return yf.Ticker(symbol).history(
-        period="5y", interval="1d", auto_adjust=False, timeout=30, raise_errors=True
+        period="5y", interval="1d", auto_adjust=False, timeout=30
     )
 
 
